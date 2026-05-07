@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Data - raw zips (too large, fetch at runtime)
+data/raw/
+
+# Runtime-generated data (ephemeral, seed_lottery.xlsx is the fallback)
+data/latest/
+data/logs/
+
+# Status (regenerated at runtime)
+status/
+
+# Secrets
+.env
+
+# OS
+.DS_Store
+Thumbs.db

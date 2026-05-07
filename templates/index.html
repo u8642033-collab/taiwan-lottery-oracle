@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>台灣彩券推薦與易經占卜助手</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    /* ── Result panel ── */
+    .result-panel {
+      overflow-y: auto;
+      max-height: calc(100vh - 120px);
+      position: sticky;
+      top: 24px;
+    }
+
+    .res-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 320px;
+      gap: 16px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .res-placeholder .icon { font-size: 48px; opacity: 0.3; }
+    .res-placeholder p { font-size: 14px; line-height: 1.8; }
+
+    .res-header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+    .res-game {
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .res-slogan {
+      font-family: 'Noto Serif TC', serif;
+      font-size: clamp(18px, 2.5vw, 26px);
+      font-weight: 900;
+      color: var(--gold2);
+      margin: 0 0 8px;
+    }
+    .res-judgment {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 4px;
+      color: rgba(245,241,232,.55);
+      border: 1px solid rgba(255,255,255,.12);
+      padding: 3px 14px;
+      border-radius: 20px;
+    }
+
+    .res-section {
+      margin-bottom: 18px;
+    }
+    .res-label {
+      font-size: 9px;
+      letter-spacing: 4px;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      opacity: 0.7;
+    }
+    .res-text {
+      font-size: 13px;
+      color: rgba(245,241,232,.7);
+      line-height: 1.9;
+    }
+    .res-divider {
+      border: none;
+      border-top: 1px solid rgba(255,255,255,.08);
+      margin: 16px 0;
+    }
+
+    .res-balls { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+    .res-ball {
+      width: 46px; height: 46px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Noto Serif TC', serif;
+      font-size: 16px; font-weight: 900;
+      background: radial-gradient(circle at 35% 35%, #f0c040, #c9a84c 50%, #7a5e28);
+      color: #1b1306;
+      box-shadow: 0 4px 12px rgba(201,168,76,.35);
+      animation: ballIn .5s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    .res-ball.special {
+      background: radial-gradient(circle at 35% 35%, #5b9bd5, #2980b9 50%, #1a4a7a);
+      color: #fff;
+      width: auto; padding: 0 12px; border-radius: 23px;
+      font-size: 13px; flex-direction: column; height: auto;
+      min-height: 46px; gap: 1px;
+    }
+    .res-ball.special small { font-size: 9px; letter-spacing: 1px; opacity: .8; font-weight: 400; }
+    @keyframes ballIn {
+      from { opacity:0; transform: translateY(-12px) scale(.7); }
+      to   { opacity:1; transform: translateY(0) scale(1); }
+    }
+    .res-ball:nth-child(1){animation-delay:.05s}
+    .res-ball:nth-child(2){animation-delay:.1s}
+    .res-ball:nth-child(3){animation-delay:.15s}
+    .res-ball:nth-child(4){animation-delay:.2s}
+    .res-ball:nth-child(5){animation-delay:.25s}
+    .res-ball:nth-child(6){animation-delay:.3s}
+
+    .hex-pair { display: flex; gap: 20px; justify-content: center; margin: 10px 0; }
+    .hex-item { text-align: center; }
+    .hex-item h3 {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 12px; color: var(--gold);
+      margin-bottom: 8px; letter-spacing: 2px;
+    }
+    .hex-line {
+      width: 56px; height: 6px; margin: 3px auto; border-radius: 2px;
+    }
+    .hex-line.yang { background: var(--gold); }
+    .hex-line.yin  { background: transparent; position: relative; }
+    .hex-line.yin::before, .hex-line.yin::after {
+      content:''; position:absolute; top:0;
+      height:6px; width:44%; background:var(--gold); border-radius:2px;
+    }
+    .hex-line.yin::before{left:0} .hex-line.yin::after{right:0}
+    .hex-meta { font-size: 11px; color: rgba(245,241,232,.4); text-align: center; margin-top: 8px; }
+
+    .fortune-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .fortune-pill {
+      font-size: 11px; color: var(--gold2);
+      border: 1px solid rgba(216,182,107,.25);
+      background: rgba(216,182,107,.08);
+      border-radius: 20px; padding: 3px 12px; letter-spacing: 1px;
+    }
+
+    .res-disclaimer {
+      margin-top: 14px; padding: 10px 14px;
+      background: rgba(139,26,26,.15);
+      border-left: 2px solid #8b1a1a;
+      font-size: 11px; color: rgba(245,241,232,.45);
+      line-height: 1.7; border-radius: 0 2px 2px 0;
+    }
+
+    .res-ai-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10px; letter-spacing: 1px;
+      color: var(--cyan); opacity: .7; margin-top: 4px;
+    }
+
+    .res-error {
+      padding: 20px;
+      background: rgba(139,26,26,.2);
+      border: 1px solid rgba(139,26,26,.5);
+      border-radius: 12px;
+      color: #ff9999;
+      font-size: 13px;
+    }
+
+    .char-wrap {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.1);
+      margin-bottom: 18px;
+      position: relative;
+    }
+    .char-wrap img {
+      width: 100%; height: auto; display: block;
+    }
+    .char-name-bar {
+      padding: 12px 16px;
+      background: rgba(0,0,0,.55);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .char-name-bar b { font-size: 15px; color: var(--gold2); }
+    .char-name-bar small { font-size: 11px; color: var(--muted); }
+
+    @media(max-width:860px){
+      .result-panel { max-height: none; position: static; }
+      .res-balls { gap: 6px; }
+      .res-ball { width: 40px; height: 40px; font-size: 14px; }
+      .hex-pair { gap: 12px; }
+      .res-slogan { font-size: 18px; }
+    }
+    @media(max-width:480px){
+      .res-ball { width: 36px; height: 36px; font-size: 13px; }
+      .fortune-pills { gap: 6px; }
+      .fortune-pill { font-size: 10px; padding: 2px 10px; }
+    }
+  </style>
+</head>
+<body>
+<main class="page">
+  <section class="hero">
+    <div>
+      <span class="eyebrow">Lottery Lab MVP｜歷史統計 x 隨機補號 x 易經占卜</span>
+      <h1>台灣彩券推薦與易經占卜助手</h1>
+      <p>本機可執行的彩券娛樂研究工具，支援威力彩、大樂透與今彩539。所有結果僅供娛樂與研究參考，不保證中獎，也不提高中獎率。</p>
+    </div>
+    <aside class="status-card">
+      <h2>歷史資料狀態</h2>
+      <p id="statusMessage">{{ data_status.message or "讀取中" }}</p>
+      <div class="status-grid">
+        {% for game, report in data_status.games.items() %}
+        <div><b>{{ game }}</b><span>{{ report.row_count }} 筆｜{{ report.latest_draw_date or "未確認" }}｜{{ report.status }}</span></div>
+        {% endfor %}
+      </div>
+    </aside>
+  </section>
+
+  <form class="layout" method="post" action="/" id="recommendForm">
+    <!-- ── 左：控制台 ── -->
+    <section class="panel control">
+      <h2>操作控制台</h2>
+      <label>彩種</label>
+      <div class="segmented">
+        <label><input type="radio" name="game" value="威力彩" {% if not payload or payload.game == '威力彩' %}checked{% endif %}>威力彩</label>
+        <label><input type="radio" name="game" value="大樂透" {% if payload and payload.game == '大樂透' %}checked{% endif %}>大樂透</label>
+        <label><input type="radio" name="game" value="今彩539" {% if payload and payload.game == '今彩539' %}checked{% endif %}>今彩539</label>
+      </div>
+      <label>模式</label>
+      <select name="mode" id="mode">
+        <option value="random">隨機推薦</option>
+        <option value="history">歷史參考推薦</option>
+        <option value="manual">自選補號</option>
+        <option value="oracle">易經占卜</option>
+      </select>
+      <label>自選號碼（逗號分隔，1-5 個）</label>
+      <input name="user_numbers" placeholder="例如 3, 8, 21">
+      <label>補號 / 歷史策略</label>
+      <select name="strategy">
+        <option value="mixed">冷熱混合</option>
+        <option value="hot">熱門號</option>
+        <option value="cold">冷門號</option>
+        <option value="random">純隨機</option>
+      </select>
+      <label>占卜問題</label>
+      <input name="question" placeholder="例如：今天適合小額參與嗎？">
+      <label>數字起卦（3 或 6 個數字）</label>
+      <input name="oracle_numbers" placeholder="例如 7,18,29">
+      <label>補充背景</label>
+      <textarea name="background" placeholder="可填入心境、預算、想問的情境"></textarea>
+      <label>視覺風格</label>
+      <input name="visual_style" value="水墨金箔風">
+      <div class="button-row">
+        <button class="primary" type="submit">產生推薦</button>
+        <button class="secondary" type="button" id="updateData">更新資料</button>
+        <button class="secondary" type="reset">清空</button>
+        <button class="secondary" type="button" id="copyResult">複製結果</button>
+      </div>
+      <div class="notice" style="margin-top:14px">
+        今彩539 規則為 1-39 選 5，不可重複。資料更新失敗時，系統會使用上次成功資料或種子 Excel。
+      </div>
+    </section>
+
+    <!-- ── 右：結果面板 ── -->
+    <section class="panel result-panel" id="resultPanel">
+      {% if payload %}
+        {% if payload.ok == false %}
+          <div class="res-error">⚠ 發生錯誤：{{ payload.error }}</div>
+        {% else %}
+          {% set lotto = payload.lottery_result if payload.lottery_result is defined else payload.result %}
+          {% set oracle = payload.oracle_result %}
+          {% set dt = payload.datetime_fortune %}
+          {% set char = payload.selected_character %}
+
+          <!-- Header -->
+          <div class="res-header">
+            <p class="res-game">{{ payload.game }} · 命理推薦報告</p>
+            <h2 class="res-slogan">{{ oracle.slogan }}</h2>
+            <span class="res-judgment">{{ oracle.judgment }}</span>
+            {% if oracle.ai_meta and oracle.ai_meta.used_ai %}
+            <div><span class="res-ai-badge">✦ AI 即時解讀（{{ oracle.ai_meta.model }}）</span></div>
+            {% endif %}
+          </div>
+
+          <!-- 推薦號碼 -->
+          <div class="res-section">
+            <p class="res-label">推薦號碼</p>
+            <div class="res-balls">
+              {% for n in lotto.main_numbers %}
+              <div class="res-ball">{{ "%02d"|format(n) }}</div>
+              {% endfor %}
+              {% if lotto.special_number is defined and lotto.special_number %}
+              <div class="res-ball special">
+                <small>{{ lotto.special_name or "特別號" }}</small>
+                {{ lotto.special_number }}
+              </div>
+              {% endif %}
+            </div>
+            {% if lotto.history_basis is defined %}
+            <p class="res-text" style="font-size:12px">{{ lotto.history_basis.summary }}｜使用 {{ lotto.history_basis.used_rows }} 期，最新 {{ lotto.history_basis.latest_draw_date }}</p>
+            {% endif %}
+          </div>
+
+          <hr class="res-divider">
+
+          <!-- 卦象 -->
+          <div class="res-section">
+            <p class="res-label">卦象解析</p>
+            <div class="hex-pair">
+              <div class="hex-item">
+                <h3>本卦 {{ oracle.base_hexagram }}</h3>
+                {{ payload.visualization.base_hexagram_html|safe }}
+              </div>
+              <div class="hex-item">
+                <h3>變卦 {{ oracle.changed_hexagram }}</h3>
+                {{ payload.visualization.changed_hexagram_html|safe }}
+              </div>
+            </div>
+            <p class="hex-meta">動爻 第 {{ oracle.moving_line }} 爻｜{{ oracle.casting_method }}</p>
+          </div>
+
+          <hr class="res-divider">
+
+          <!-- 白話解釋 -->
+          <div class="res-section">
+            <p class="res-label">白話解釋</p>
+            <p class="res-text">{{ oracle.plain_explanation }}</p>
+          </div>
+          <div class="res-section">
+            <p class="res-label">行動建議</p>
+            <p class="res-text">{{ oracle.action_advice }}</p>
+          </div>
+          {% if oracle.lottery_timing %}
+          <div class="res-section">
+            <p class="res-label">購買時機</p>
+            <p class="res-text">{{ oracle.lottery_timing }}</p>
+          </div>
+          {% endif %}
+
+          <hr class="res-divider">
+
+          <!-- 今日時運 -->
+          {% if dt %}
+          <div class="res-section">
+            <p class="res-label">今日時運</p>
+            <div class="fortune-pills">
+              <span class="fortune-pill">{{ dt.today_date }} {{ dt.weekday }} {{ dt.shichen }}時</span>
+              <span class="fortune-pill">日期能量 {{ dt.date_energy_number }}</span>
+              <span class="fortune-pill">時間能量 {{ dt.time_energy_number }}</span>
+              <span class="fortune-pill">綜合能量 {{ dt.combined_energy_number }}</span>
+            </div>
+            <div class="res-balls" style="margin:8px 0">
+              {% for n in dt.recommendation_numbers.main_numbers %}
+              <div class="res-ball" style="width:38px;height:38px;font-size:14px">{{ "%02d"|format(n) }}</div>
+              {% endfor %}
+              {% if dt.recommendation_numbers.special_number is defined %}
+              <div class="res-ball special">{{ dt.recommendation_numbers.special_number }}</div>
+              {% endif %}
+            </div>
+            <p class="res-text">{{ dt.summary_text }}</p>
+            <p class="res-text">{{ dt.explanation }}</p>
+            {% if dt.timing_advice %}
+            <p class="res-text" style="margin-top:6px;color:var(--gold)">▸ {{ dt.timing_advice }}</p>
+            {% endif %}
+            {% if dt.ai_meta and dt.ai_meta.used_ai %}
+            <span class="res-ai-badge">✦ AI 時運解讀（{{ dt.ai_meta.model }}）</span>
+            {% endif %}
+          </div>
+          {% endif %}
+
+          <!-- 角色 -->
+          {% if char %}
+          <hr class="res-divider">
+          <div class="char-wrap">
+            {% if char.image_url %}
+            <img src="{{ char.image_url }}" alt="{{ char.character_name }}">
+            {% else %}
+            <div style="height:120px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.04);font-size:36px;color:var(--gold)">{{ char.character_name }}</div>
+            {% endif %}
+            <div class="char-name-bar">
+              <b>{{ char.character_name }}</b>
+              <small>{{ char.short_tagline or "小額娛樂，清醒參與。" }}</small>
+            </div>
+          </div>
+          {% endif %}
+
+          <div class="res-disclaimer">⚠ {{ payload.disclaimer }}</div>
+        {% endif %}
+
+      {% else %}
+        <!-- 佔位符 -->
+        <div class="res-placeholder">
+          <div class="icon">☯</div>
+          <p>選擇彩種與模式<br>點擊「產生推薦」查看結果</p>
+          <div class="balls" style="margin-top:8px">
+            <span style="opacity:.25">--</span>
+            <span style="opacity:.25">--</span>
+            <span style="opacity:.25">--</span>
+            <span style="opacity:.25">--</span>
+            <span style="opacity:.25">--</span>
+            <span style="opacity:.25">--</span>
+          </div>
+        </div>
+      {% endif %}
+    </section>
+  </form>
+</main>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

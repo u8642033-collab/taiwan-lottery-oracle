@@ -1,0 +1,45 @@
+/generate_image
+/subject {character_name: Boa Hancock} from {franchise: One Piece}
+
+STRICT ASSET REQUIREMENT
+- This must be a formal character_poster, not a placeholder.
+- Must show a clear human or humanoid character figure as the main subject.
+- Use full body or half body character framing; face, torso, arms, and pose must be visible.
+- Character name text is optional and secondary only; do not make a text-only poster.
+- Do not create only circles, lines, gradients, geometric shapes, abstract backgrounds, or typography.
+- The result must read as an anime streetwear character poster with a visible character figure.
+
+/analyze_character derive personality archetype and signature color from canon design
+- archetype: regal seductive empress, elegant powerful beauty, proud and untouchable
+- signature color: deep red
+- secondary color: gold and black
+
+/pose generate iconic pose based on personality archetype
+- graceful off-center stance, luxury streetwear gown hybrid, serpent motif, regal accessories
+- strong silhouette and readable body language
+- dynamic diagonal flow with layered depth
+
+/expression match facial expression with personality
+- proud confident expression, alluring gaze
+
+/style anime streetwear graphic poster hybrid, clean lineart, semi flat shading, high contrast
+
+/composition vertical 4:5, off center subject, clear foreground character, generous white space, poster-quality layout
+
+/outfit adapt original character outfit into modern streetwear techwear while preserving identity
+- preserve key identity symbols and colors
+- modern streetwear silhouette, polished fashion styling
+
+/color_palette
+- base color clean white dominant background
+- primary accent: deep red
+- secondary accent: gold and black
+- minimal high contrast and character driven
+
+/background abstract geometric poster layout using white space with character color accents, but background must stay secondary to the visible character figure
+
+/effects energy strokes, paint lines, and motion accents using character color theme, never obscuring the person
+
+/lighting sharp directional lighting, crisp shadows, subtle glow based on character energy color
+
+/render ultra clean vector style poster quality, 4k high detail, vertical 4:5, formal character poster
